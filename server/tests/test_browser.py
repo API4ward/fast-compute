@@ -241,6 +241,84 @@ def test_admin_actions(open_page):
     pg.locator("#caddy-result .s-succeeded").wait_for()
 
 
+def test_a_refused_secret_is_not_shown(open_page):
+    """The server's 422 detail repeats the refused value; the page shows field and message only."""
+    pg = open_page("/admin-ui", user="root", tab="lambda")
+    pg.click('nav button[data-tab="lambda"]')
+    key, secret = "#lam-cred-form [name=access_key_id]", "#lam-cred-form [name=secret_access_key]"
+    pg.locator("#lam-cred .kv").wait_for()
+    # the browser stops a value that is too short or too long
+    assert [pg.get_attribute(s, a) for s in (key, secret) for a in ("minlength", "maxlength")] == ["16", "128", "16", "256"]
+    pg.fill(key, "AKIAEXAMPLEEXAMPLE00")
+    pg.fill(secret, "tooshort")
+    assert not pg.evaluate("document.querySelector('#lam-cred-form').checkValidity()")
+
+    def refused(form, box, field, value, message):
+        with pg.expect_response(lambda r: r.status == 422) as got:
+            pg.click(f"{form} button[type=submit]")
+        assert value in got.value.text()        # the server still answers as before
+        note = pg.locator(f"{box} .notice.bad").first
+        expect(note).to_contain_text(message)
+        assert field in note.inner_text() and value not in pg.locator("body").inner_text()
+    # long enough only because of the spaces, which the page cuts off
+    pg.fill(secret, "tooshort            ")
+    refused("#lam-cred-form", "#lam-cred", "secret_access_key", "tooshort", "at least 16 characters")
+    pg.reload()
+    pg.locator("#lam-cred .kv").wait_for()
+    pg.fill(key, "AKIASHORT            ")
+    pg.fill(secret, "example-only-not-a-real-secret")
+    refused("#lam-cred-form", "#lam-cred", "access_key_id", "AKIASHORT", "at least 16 characters")
+    # the same for a variable's value, without the limit in the page
+    pg = open_page("/ui", user="alice", tab="dashboard")
+    pg.locator("#env table").wait_for()
+    pg.evaluate("document.querySelector('#env-form [name=value]').removeAttribute('maxlength')")
+    pg.fill("#env-form [name=name]", "LONG")
+    pg.fill("#env-form [name=value]", "hush" * 1025)
+    refused("#env-form", "#env", "value", "hush", "at most 4096 characters")
+
+
+def test_editing_a_lambda_node_keeps_its_endpoints(open_page, demo):
+    urls = {"s3_endpoint_url": "http://127.0.0.1:9000", "lambda_endpoint_url": "https://lambda.example:8443"}
+    auth = {"Authorization": f"Bearer {demo.tokens['root']}"}
+    url = f"{demo.base}/admin/lambda/nodes/own-endpoint"
+    node = {"function": "fast-compute-job", "bucket": "fc-jobs-example", "region": "eu-west-2"}
+    httpx.put(url, headers=auth, json={**node, **urls}).raise_for_status()
+
+    def saved():
+        nodes = httpx.get(f"{demo.base}/admin/lambda", headers=auth).json()["nodes"]
+        return next(n for n in nodes if n["name"] == "own-endpoint")
+
+    def edit():
+        pg.locator("#lam-nodes tr", has_text="own-endpoint").get_by_role("button", name="Edit").click()
+
+    def save():
+        pg.click("#lam-form button[type=submit]")
+        pg.locator("#lam-edit").wait_for(state="hidden")
+    try:
+        before = saved()
+        pg = open_page("/admin-ui", user="root", tab="lambda")
+        pg.click('nav button[data-tab="lambda"]')
+        edit()
+        pg.fill("#lam-form [name=max_concurrency]", "5")
+        no_sideways_scroll(pg, "lambda form")
+        save()
+        after = saved()
+        settings = lambda n: {k: v for k, v in n.items() if k not in ("online", "error", "draining")}   # noqa: E731
+        assert settings(after) == {**settings(before), "max_concurrency": 5}
+        # shown, so they can be removed too; a new node starts without them
+        edit()
+        for k, v in urls.items():
+            assert pg.input_value(f"#lam-form [name={k}]") == v
+        pg.click("#lam-new")
+        assert [pg.input_value(f"#lam-form [name={k}]") for k in urls] == ["", ""]
+        edit()
+        pg.fill("#lam-form [name=s3_endpoint_url]", "")
+        save()
+        assert "s3_endpoint_url" not in saved() and saved()["lambda_endpoint_url"] == urls["lambda_endpoint_url"]
+    finally:
+        httpx.delete(url, headers=auth).raise_for_status()
+
+
 def test_user_console(open_page):
     pg = open_page("/ui", user="alice", lang="en", tab="dashboard")
     pg.on("dialog", lambda d: d.accept())

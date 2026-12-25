@@ -147,6 +147,8 @@
           <label>S3 prefix <input name="prefix"></label>
           <label>Start timeout s <input name="start_timeout" type="number" min="10" max="900" step="any"></label>
           <label>Stale after s <input name="stale_after" type="number" min="10" max="900" step="any"></label>
+          <label>S3 endpoint URL (optional) <input name="s3_endpoint_url" placeholder="AWS default" pattern="https?://[A-Za-z0-9.:_\-]+/?"></label>
+          <label>Lambda endpoint URL (optional) <input name="lambda_endpoint_url" placeholder="AWS default" pattern="https?://[A-Za-z0-9.:_\-]+/?"></label>
           <label class="inline"><input type="checkbox" name="fresh_sandbox"> fresh sandbox per job</label>
           <button class="btn small" type="submit">Save node</button>
           <button class="btn line small" type="button" id="lam-form-test">Test these settings</button>
@@ -159,8 +161,8 @@
           the key id.</p>
         <div id="lam-cred"></div>
         <form id="lam-cred-form" class="field-row" style="margin-top:12px">
-          <label>Access key ID <input name="access_key_id" required autocomplete="off"></label>
-          <label>Secret access key <input name="secret_access_key" type="password" required autocomplete="off"></label>
+          <label>Access key ID <input name="access_key_id" required minlength="16" maxlength="128" autocomplete="off"></label>
+          <label>Secret access key <input name="secret_access_key" type="password" required minlength="16" maxlength="256" autocomplete="off"></label>
           <button class="btn small" type="submit">Save key</button>
           <button class="btn line small danger hidden" type="button" id="lam-cred-clear">Remove key</button>
         </form>
@@ -714,6 +716,7 @@ function lamFormData() {
   const n = { function: f.get("function").trim(), bucket: f.get("bucket").trim(), region: f.get("region").trim(),
     network: f.get("network"), max_concurrency: +f.get("max_concurrency"), images: f.get("images"),
     prefix: f.get("prefix").trim(), start_timeout: +f.get("start_timeout"), stale_after: +f.get("stale_after"),
+    s3_endpoint_url: f.get("s3_endpoint_url").trim(), lambda_endpoint_url: f.get("lambda_endpoint_url").trim(),
     fresh_sandbox: f.get("fresh_sandbox") === "on" };
   return { name: f.get("name").trim(), node: n };
 }
@@ -721,7 +724,8 @@ function lamFormData() {
 function lamEdit(n) {
   const form = $("lam-form"), d = Object.assign({}, lamState ? lamState.defaults : {}, n || {});
   form.reset();
-  for (const k of ["name", "function", "bucket", "region", "network", "max_concurrency", "prefix", "start_timeout", "stale_after"])
+  for (const k of ["name", "function", "bucket", "region", "network", "max_concurrency", "prefix", "start_timeout", "stale_after",
+    "s3_endpoint_url", "lambda_endpoint_url"])
     if (d[k] != null) form.elements[k].value = d[k];
   form.elements.images.value = (d.images || ["python:3.12-slim"]).join(", ");
   form.elements.fresh_sandbox.checked = d.fresh_sandbox !== false;

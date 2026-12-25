@@ -4,6 +4,17 @@ const TOKEN_KEY = "dockerserver_token";
 function getToken() { try { return sessionStorage.getItem(TOKEN_KEY); } catch { return null; } }
 function setToken(t) { try { t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY); } catch {} }
 
+// What to show of an error answer. A 422 detail is a list whose items repeat the refused value
+// ("input"), which may be a secret: take the field and the message only.
+function errorText(detail) {
+  if (typeof detail === "string") return detail;
+  if (!Array.isArray(detail)) return "the request was refused";
+  return detail.map(d => {
+    const field = Array.isArray(d.loc) ? d.loc.slice(1).join(".") : "";
+    return (field ? field + ": " : "") + (d.msg || "invalid value");
+  }).join("; ");
+}
+
 async function api(path, opts = {}) {
   const headers = Object.assign({ Authorization: "Bearer " + getToken() }, opts.headers || {});
   let body = opts.body;
@@ -16,7 +27,7 @@ async function api(path, opts = {}) {
   let data = text;
   if (!opts.raw || !r.ok) { try { data = JSON.parse(text); } catch {} }
   if (!r.ok) {
-    const detail = data && data.detail ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : text;
+    const detail = data && data.detail ? errorText(data.detail) : text;
     const e = new Error(`${r.status}: ${detail}`);
     e.status = r.status;
     throw e;

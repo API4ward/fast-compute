@@ -194,15 +194,15 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
         "Cache-Control": "no-cache",
     }
 
-    @app.get("/docs", include_in_schema=False)
+    @app.api_route("/docs", methods=["GET", "HEAD"], include_in_schema=False)
     def swagger_docs():
         return HTMLResponse(versioned(swagger_page(app.openapi_url, "/docs/oauth2-redirect")))
 
-    @app.get("/docs/oauth2-redirect", include_in_schema=False)
+    @app.api_route("/docs/oauth2-redirect", methods=["GET", "HEAD"], include_in_schema=False)
     def swagger_docs_redirect():
         return get_swagger_ui_oauth2_redirect_html()
 
-    @app.get("/redoc", include_in_schema=False)
+    @app.api_route("/redoc", methods=["GET", "HEAD"], include_in_schema=False)
     def redoc_docs():
         return HTMLResponse(versioned(redoc_page(app.openapi_url)))
 

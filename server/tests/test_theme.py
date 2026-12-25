@@ -51,6 +51,9 @@ def test_api_pages_have_the_product_name_and_the_same_schema(client):
         # nothing from outside but the viewer itself
         assert set(re.findall(r"https?://([^/\"]+)", html)) == {"cdn.jsdelivr.net"}
     assert client.get("/docs/oauth2-redirect").status_code == 200
+    for path in ("/docs", "/docs/oauth2-redirect", "/redoc"):
+        r = client.head(path)
+        assert r.status_code == 200 and not r.content and r.headers["content-type"].startswith("text/html"), path
     schema = client.get("/openapi.json").json()
     assert schema["info"]["title"] == "DockerServer"
     assert not {"/docs", "/redoc", "/docs/oauth2-redirect"} & schema["paths"].keys()
