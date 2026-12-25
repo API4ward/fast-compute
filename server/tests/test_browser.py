@@ -55,9 +55,10 @@ def open_page(demo, browser):
     outside request collected; the test fails if there was one."""
     contexts, problems = [], []
 
-    def go(path, user=None, lang=None, width=1440, dark=False, motion="reduce", tab=None):
+    def go(path, user=None, lang=None, width=1440, dark=False, motion="reduce", tab=None, outside=()):
         cx = browser.new_context(viewport={"width": width, "height": 800}, locale="en-US", reduced_motion=motion,
                                  color_scheme="dark" if dark else "light")
+        cx.set_default_timeout(10000)
         contexts.append(cx)
         store = {"fastcompute_lang": lang, "fastcompute_ui_tab": tab}
         cx.add_init_script("".join(f"localStorage.getItem({json.dumps(k)}) || localStorage.setItem({json.dumps(k)}, {json.dumps(v)});"
@@ -69,7 +70,7 @@ def open_page(demo, browser):
         # the browser itself reports a 4xx answer (expired page, missing favicon): not a page error
         pg.on("console", lambda m: problems.append(m.text) if m.type in ("error", "warning")
               and not m.text.startswith("Failed to load resource: the server responded") else None)
-        pg.on("request", lambda r: None if r.url.startswith((demo.base, "data:")) else problems.append(r.url))
+        pg.on("request", lambda r: None if r.url.startswith((demo.base, "data:", "blob:", *outside)) else problems.append(r.url))
         pg.goto(path if path.startswith("http") else demo.base + path)
         pg.wait_for_load_state("networkidle")
         return pg
@@ -287,6 +288,43 @@ def test_consent_page(open_page, demo):
     pg = open_page("/oauth/consent?request=nope")
     assert "expired" in pg.locator("main").inner_text()
     no_sideways_scroll(pg, "consent expired")
+
+
+CDN = ("https://cdn.jsdelivr.net/", "https://cdn.redoc.ly/")
+
+
+@pytest.fixture(scope="module")
+def cdn():
+    try:
+        httpx.head(CDN[0] + "npm/redoc@2/package.json", timeout=5, follow_redirects=True).raise_for_status()
+    except httpx.HTTPError:
+        pytest.skip("the API viewers load from cdn.jsdelivr.net, which is not reachable")
+
+
+@pytest.mark.parametrize("dark", [False, True])
+def test_api_docs(open_page, cdn, dark):
+    pg = open_page("/docs", dark=dark, outside=CDN)
+    assert pg.evaluate("document.documentElement.classList.contains('dark-mode')") is dark
+    op = pg.locator("#operations-default-health_health_get")
+    op.locator(".opblock-summary-control").click()
+    op.get_by_role("button", name="Try it out").click()
+    op.get_by_role("button", name="Execute").click()
+    expect(op.locator(".live-responses-table .response-col_status").last).to_contain_text("200")
+    schema = pg.locator(".models article", has_text="AdminJobOut").first
+    schema.locator("button").first.click()
+    expect(schema).to_contain_text("cost_hours")
+    no_sideways_scroll(pg, "docs")
+    pg.click(".top .brand")
+    assert pg.url == pg.evaluate("location.origin") + "/"
+
+
+@pytest.mark.parametrize("dark", [False, True])
+def test_api_reference(open_page, cdn, dark):
+    pg = open_page("/redoc", dark=dark, outside=CDN)
+    expect(pg.locator("#redoc h1").first).to_contain_text("DockerServer")
+    pg.locator("#redoc [role=menuitem]", has_text="Submit Job").first.click()
+    expect(pg.locator("#redoc")).to_contain_text("command")
+    no_sideways_scroll(pg, "redoc")
 
 
 CONTRAST = """() => {   // text on its nearest solid background, WCAG AA

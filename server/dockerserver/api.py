@@ -10,6 +10,7 @@ import anyio
 import httpx
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.openapi.docs import get_swagger_ui_oauth2_redirect_html
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import func, select
@@ -22,6 +23,7 @@ from .billing import grant_missing_initial
 from .models import Site, Token, User, make_session_factory
 from .runner import JobRunner
 from .caddy import CaddyError, CaddyManager
+from .api_docs import redoc_page, swagger_page
 from .lambda_admin import LambdaAdmin, LambdaConfigError
 from .schemas import (AdminJobOut, CaddyEdit, LambdaKeys, LambdaTest, CreditChange, EnvValue, JobOut, LedgerOut, SiteFile, TokenCreate, TokenIssued, TokenOut,
                       UserCreate, UserCreated, UserOut, UserUpdate, ledger_out)
@@ -117,7 +119,7 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
             await sales.aclose()
             caddy.close()
 
-    app = FastAPI(title="DockerServer", version=__version__, lifespan=lifespan)
+    app = FastAPI(title="DockerServer", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.settings, app.state.Session, app.state.runner = settings, Session_, runner
     app.state.services = svc
     app.state.caddy = caddy
@@ -175,13 +177,15 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
     static_dir = Path(__file__).parent / "static"
     app.mount("/static", _NoCacheStatic(directory=static_dir), name="static")
 
-    def render_page(name: str) -> HTMLResponse:
+    def versioned(html: str) -> str:
         # Asset URLs carry a content hash so browsers / Cloudflare never serve a stale copy.
-        html = (static_dir / name).read_text()
-        for asset in ("theme.css", "common.js", "common.css", "welcome.js", "home.css", "home.js"):
+        for asset in ("theme.css", "common.js", "common.css", "welcome.js", "home.css", "home.js", "docs.css", "redoc-theme.js"):
             digest = hashlib.sha256((static_dir / asset).read_bytes()).hexdigest()[:12]
             html = html.replace(f"/static/{asset}\"", f"/static/{asset}?v={digest}\"")
-        return HTMLResponse(html, headers=page_headers)
+        return html
+
+    def render_page(name: str) -> HTMLResponse:
+        return HTMLResponse(versioned((static_dir / name).read_text()), headers=page_headers)
     page_headers = {
         "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; "
                                    "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
@@ -189,6 +193,18 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
         "Referrer-Policy": "no-referrer",
         "Cache-Control": "no-cache",
     }
+
+    @app.get("/docs", include_in_schema=False)
+    def swagger_docs():
+        return HTMLResponse(versioned(swagger_page(app.openapi_url, "/docs/oauth2-redirect")))
+
+    @app.get("/docs/oauth2-redirect", include_in_schema=False)
+    def swagger_docs_redirect():
+        return get_swagger_ui_oauth2_redirect_html()
+
+    @app.get("/redoc", include_in_schema=False)
+    def redoc_docs():
+        return HTMLResponse(versioned(redoc_page(app.openapi_url)))
 
     @app.get("/admin-ui", include_in_schema=False)
     def admin_ui():

@@ -345,7 +345,7 @@ look at.
 `static/theme.css` is the theme kit of the whole site, copied from site-hub. Do not edit it here: a test compares it
 with the checksum in `static/theme.json`. To update it, copy the file again and put the new commit and checksum there.
 Rules of this app go into `home.css` (`/`) and `common.css` (`/ui`, `/admin-ui`, `/welcome`) and use the kit's tokens.
-The approval page of the MCP connector sign-in (`oauth.py`) carries the kit inside the page.
+`docs.css` and `redoc-theme.js` theme the generated `/docs` and `/redoc` (`api_docs.py`). The approval page of the MCP connector sign-in (`oauth.py`) carries the kit inside the page.
 
 ## Layout
 
