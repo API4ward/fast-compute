@@ -335,6 +335,18 @@ sg docker -c ".venv/bin/python -m pytest -q"
 Docker tests (a hello-world job that checks the container can't see host files, a timeout, a stop, a job stopped when credits run out)
 are skipped automatically if Docker isn't reachable.
 
+`tests/test_browser.py` opens every page in a real browser (zh and en, all console tabs, 320 to 1440 px, light and
+dark) against a local instance with invented data. It needs `pip install playwright` and Google Chrome (or
+`playwright install chromium`) and is skipped without them. `python tests/demo.py 8801` starts the same instance to
+look at.
+
+## Look of the pages
+
+`static/theme.css` is the theme kit of the whole site, copied from site-hub. Do not edit it here: a test compares it
+with the checksum in `static/theme.json`. To update it, copy the file again and put the new commit and checksum there.
+Rules of this app go into `home.css` (`/`) and `common.css` (`/ui`, `/admin-ui`, `/welcome`) and use the kit's tokens.
+The approval page of the MCP connector sign-in (`oauth.py`) carries the kit inside the page.
+
 ## Layout
 
 ```
@@ -351,7 +363,7 @@ dockerserver/
   services.py   business logic shared by REST and MCP (permissions, limits, credits)
   api.py        FastAPI app (admin + jobs) + mounts /mcp
   mcp_server.py the two MCP services (/mcp user, /mcp-admin admin), bearer auth
-  static/       admin.html (/admin-ui), user.html (/ui), common.js/css
+  static/       home.* (/), user.html (/ui), admin.html (/admin-ui), welcome.* (/welcome), common.js/css, theme.css (theme kit)
 deploy/         systemd unit, Caddyfile, install scripts, check-node.sh
 .env.example    configuration template (copy to .env, git-ignored)
   main.py       ASGI entry point

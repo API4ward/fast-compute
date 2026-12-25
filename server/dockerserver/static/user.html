@@ -3,38 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>fast-compute Console</title>
+<link rel="stylesheet" href="/static/theme.css">
 <link rel="stylesheet" href="/static/common.css">
 </head>
-<body>
+<body class="console">
 <div id="login" class="panel hidden">
-  <a class="brand" href="/" title="fast-compute home"><span class="mark">fc</span><h2 style="margin:0">fast-compute</h2><span class="tag">Console</span></a>
-  <form id="login-form">
-    <label class="muted" for="token-input">Access token</label>
+  <a class="brand" href="/" title="fast-compute home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M17.5 6 9 18h6l-1.5 8L22 14h-6z"/></svg><h2 style="margin:0">fast-compute</h2><span class="pill">Console</span></a>
+  <form id="login-form" class="form">
+    <label for="token-input">Access token</label>
     <input id="token-input" type="password" autocomplete="off" placeholder="ds_…" required>
-    <button class="btn primary" type="submit">Sign in</button>
-    <p id="login-err" class="muted"></p>
+    <button class="btn small" type="submit">Sign in</button>
+    <p id="login-err" class="error"></p>
     <p class="muted">The token is kept in this tab's session storage only.</p>
     <p><a href="/welcome">New here? How to connect and use fast-compute →</a></p>
   </form>
 </div>
 
 <div id="app" class="hidden">
-  <header>
-    <a class="brand" href="/" title="fast-compute home"><span class="mark">fc</span><h1>fast-compute</h1><span class="tag">Console</span></a>
+  <header class="top"><div class="in wide">
+    <a class="brand" href="/" title="fast-compute home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M17.5 6 9 18h6l-1.5 8L22 14h-6z"/></svg><h1>fast-compute</h1><span class="pill">Console</span></a>
     <nav>
       <button data-tab="welcome">Welcome</button>
       <button data-tab="dashboard">Dashboard</button>
     </nav>
     <span class="who" id="who"></span>
-    <button class="btn" id="refresh">Refresh</button>
-    <button class="btn" id="logout">Sign out</button>
-  </header>
-  <main>
+    <button class="btn line small" id="refresh">Refresh</button>
+    <button class="btn line small" id="logout">Sign out</button>
+  </div></header>
+  <main class="in wide">
   <section data-tab="welcome" class="hidden" id="welcome"></section>
   <section data-tab="dashboard">
     <div class="panel">
-      <div class="stats" id="stats"></div>
+      <div class="tiles" id="stats"></div>
       <p class="muted" id="limits"></p>
       <p class="muted">1 credit-hour = 1 CPU core + 256 MB RAM for 1 hour. A job costs run time × max(cpus, mem_mb / 256).</p>
     </div>
@@ -44,10 +46,10 @@
       <p class="muted">Injected into every job you run (a job's own <code>env</code> overrides them).
         Stored encrypted; only you can see the values — administrators cannot.</p>
       <div id="env"></div>
-      <form id="env-form" class="row" style="margin-top:12px">
+      <form id="env-form" class="field-row" style="margin-top:12px">
         <label>Name <input name="name" required pattern="[A-Za-z_][A-Za-z0-9_]{0,63}" placeholder="API_KEY"></label>
         <label>Value <input name="value" type="password" autocomplete="off" maxlength="4096" style="width:320px"></label>
-        <button class="btn primary" type="submit">Save</button>
+        <button class="btn small" type="submit">Save</button>
       </form>
     </div>
     <div class="panel">
@@ -100,12 +102,12 @@ async function loadSites() {
         td(s.published ? el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.url) : el("span", { class: "muted" }, "not published"), "wrap"),
         td(s.awake ? "awake" : "asleep"), td(s.file_count, "num"), td(fmtBytes(s.bytes_stored), "num"),
         td(s.requests, "num"), td(fmtTime(s.last_access_at)),
-        td(el("button", { class: "btn danger", onclick: async () => {
+        td(el("button", { class: "btn line small danger", onclick: async () => {
           if (!confirm(`Delete site ${s.site} and all its files?`)) return;
           try { await api(`/me/sites/${encodeURIComponent(s.site)}`, { method: "DELETE" }); loadSites(); }
           catch (e) { showMsg(box, e.message); }
         } }, "Delete"))))) : el("p", { class: "muted" }, "No sites yet."));
-  } catch (e) { clear(box).append(el("p", { class: "s-error" }, e.message)); }
+  } catch (e) { clear(box).append(el("p", { class: "error" }, e.message)); }
 }
 async function loadEnv(reveal = false) {
   const box = $("env");
@@ -113,14 +115,14 @@ async function loadEnv(reveal = false) {
     const vars = await api(`/me/env${reveal ? "?reveal=true" : ""}`);
     clear(box).append(vars.length ? table(["Name", "Value", "Updated", ""],
       vars.map(v => el("tr", {}, td(el("code", {}, v.name)), td(v.value, "wrap"), td(fmtTime(v.updated_at)),
-        td(el("button", { class: "btn danger", onclick: async () => {
+        td(el("button", { class: "btn line small danger", onclick: async () => {
           if (!confirm(`Delete ${v.name}?`)) return;
           try { await api(`/me/env/${encodeURIComponent(v.name)}`, { method: "DELETE" }); loadEnv(); }
           catch (e) { showMsg(box, e.message); }
         } }, "Delete"))))) : el("p", { class: "muted" }, "No variables yet."),
-      vars.length ? el("button", { class: "btn", style: "margin-top:8px",
-        onclick: () => loadEnv(!reveal) }, reveal ? "Hide values" : "Show values") : null);
-  } catch (e) { clear(box).append(el("p", { class: "s-error" }, e.message)); }
+      vars.length ? el("button", { class: "btn line small", style: "margin-top:8px",
+        onclick: () => loadEnv(!reveal) }, reveal ? "Hide values" : "Show values") : "");
+  } catch (e) { clear(box).append(el("p", { class: "error" }, e.message)); }
 }
 $("env-form").addEventListener("submit", async ev => {
   ev.preventDefault();

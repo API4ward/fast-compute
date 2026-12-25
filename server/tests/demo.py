@@ -100,7 +100,7 @@ def build(data: Path, base: str):
         db.add_all(jobs)
         db.commit()
         for j in jobs:
-            (s.logs_dir / f"{j.id}.log").write_text("epoch 1/5  loss 0.412\nepoch 5/5  loss 0.142\naccuracy 0.948\n")
+            (s.logs_dir / f"job-{j.id}.log").write_text("epoch 1/5  loss 0.412\nepoch 5/5  loss 0.142\naccuracy 0.948\n")
             if j.status != "running":
                 bill_job(db, j.id)
     return app

@@ -47,7 +47,10 @@ function fmtDur(s) {
   if (s < 3600) return (s / 60).toFixed(1) + "m";
   return (s / 3600).toFixed(2) + "h";
 }
-function statusBadge(s) { return el("span", { class: "badge s-" + s }, s); }
+// Job status -> color of its label; the word itself carries the meaning.
+const STATUS_COLOR = { succeeded: "good", timeout: "warn", stopped: "warn", failed: "bad", error: "bad",
+  out_of_credits: "bad", killed_by_admin: "bad", lost: "bad" };
+function statusBadge(s) { return el("span", { class: "pill " + (STATUS_COLOR[s] || "") }, s); }
 
 function table(headers, rows) {
   return el("table", {},
@@ -57,7 +60,7 @@ function table(headers, rows) {
 function td(v, cls) { return el("td", { class: cls || "" }, v); }
 
 function showMsg(container, text, ok = false) {
-  const m = el("div", { class: "msg " + (ok ? "ok" : "err") }, text);
+  const m = el("div", { class: "notice " + (ok ? "good" : "bad") }, text);
   container.prepend(m);
   setTimeout(() => m.remove(), ok ? 4000 : 8000);
 }
@@ -95,7 +98,7 @@ async function initLogin({ requireAdmin, onReady }) {
 
 function setupTabs(onShow) {
   document.querySelectorAll("nav button[data-tab]").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll("nav button[data-tab]").forEach(x => x.classList.toggle("active", x === b));
+    document.querySelectorAll("nav button[data-tab]").forEach(x => x === b ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
     document.querySelectorAll("section[data-tab]").forEach(s => s.classList.toggle("hidden", s.dataset.tab !== b.dataset.tab));
     onShow(b.dataset.tab);
   }));
@@ -122,7 +125,7 @@ function jobsTable(jobs, { showUser = false, userNames = {}, onSelect } = {}) {
 async function showJobDetail(container, job, { canStop = true, onChange } = {}) {
   clear(container).classList.remove("hidden");
   const logs = el("pre", { class: "logs" }, "loading…");
-  const stopBtn = el("button", { class: "btn danger", onclick: async () => {
+  const stopBtn = el("button", { class: "btn line small danger", onclick: async () => {
     stopBtn.disabled = true;
     try { await api(`/jobs/${job.id}/stop`, { method: "POST" }); onChange && onChange(); }
     catch (e) { showMsg(container, e.message); }
@@ -133,8 +136,8 @@ async function showJobDetail(container, job, { canStop = true, onChange } = {}) 
     el("p", {}, el("span", { class: "muted" }, "Command: "), el("code", {}, job.command)),
     el("p", { class: "muted" }, `image ${job.image} · ${job.cpus} CPU · ${job.mem_mb} MB · timeout ${job.timeout_seconds}s · exit ${job.exit_code ?? "–"}`
       + (job.git_url ? ` · git ${job.git_url}` : "") + (job.error ? ` · error: ${job.error}` : "")),
-    el("div", { class: "row" },
-      el("button", { class: "btn", onclick: () => showJobDetail(container, job, { canStop, onChange }) }, "Refresh logs"),
+    el("div", { class: "field-row" },
+      el("button", { class: "btn line small", onclick: () => showJobDetail(container, job, { canStop, onChange }) }, "Refresh logs"),
       canStop && active ? stopBtn : null),
     el("h3", {}, "Logs (last 500 lines)"), logs);
   try { logs.textContent = (await api(`/jobs/${job.id}/logs?tail=500`, { raw: true })) || "(empty)"; }

@@ -19,7 +19,7 @@ const T = {
     "nav.features": "Features", "nav.arch": "Architecture", "nav.sites": "Websites", "nav.pricing": "Pricing",
     "nav.faq": "FAQ", "nav.dashboard": "Dashboard", "nav.access": "Request access",
     "hero.eyebrow": "MCP-native · extensible compute platform",
-    "hero.title": 'Say it to Claude.<br><span class="grad">Run it on a cluster.</span>',
+    "hero.title": 'Say it to Claude.<br><em>Run it on a cluster.</em>',
     "hero.sub": "fast-compute runs your code in isolated containers across a growing pool of compute nodes, and publishes small websites in one sentence, straight from Claude, any MCP client or a REST API.",
     "hero.cta1": "Request access", "hero.cta2": "Ask the product advisor",
     "hero.t1": "No servers to manage", "hero.t2": "Isolated by default", "hero.t3": "Pay per credit-hour",
@@ -61,7 +61,7 @@ const T = {
     "nav.features": "功能", "nav.arch": "架构", "nav.sites": "网站托管", "nav.pricing": "计费",
     "nav.faq": "常见问题", "nav.dashboard": "控制台", "nav.access": "申请试用",
     "hero.eyebrow": "MCP 原生 · 可扩展的算力平台",
-    "hero.title": '对 Claude 说一句，<br><span class="grad">代码在集群上运行。</span>',
+    "hero.title": '对 Claude 说一句，<br><em>代码在集群上运行。</em>',
     "hero.sub": "fast-compute 在不断扩展的算力节点池上，用隔离容器运行你的代码；一句话就能发布小型网站。Claude、任意 MCP 客户端或 REST API 都可以直接调用。",
     "hero.cta1": "申请试用", "hero.cta2": "咨询产品顾问",
     "hero.t1": "无需管理服务器", "hero.t2": "默认隔离", "hero.t3": "按算力时计费",
@@ -106,7 +106,7 @@ const FEATURES = {
     ["spark", "AI-native via MCP", "Add one connector URL to claude.ai, Claude Desktop or Claude Code and just ask: “run this with 4 CPUs”."],
     ["box", "Isolated containers", "Every job gets a fresh container: read-only system, unprivileged user, no host access, network off by default."],
     ["globe", "Small websites", "Publish HTML, JS, CSS and images to a public HTTPS URL on a separate origin. Sites sleep when idle."],
-    ["nodes", "Extensible node pool", "Jobs go to the least-busy node and queue when full. AWS Lambda nodes <span class=\"tag\">soon</span>"],
+    ["nodes", "Extensible node pool", "Jobs go to the least-busy node and queue when full. AWS Lambda nodes <span class=\"pill\">soon</span>"],
     ["meter", "Transparent billing", "Credit-hours per job, CPU and memory sampled while it runs, usage reports for you and the admin."],
     ["lock", "Encrypted secrets", "Save API keys once as environment variables; they are encrypted, injected into your jobs, hidden from admins."],
   ],
@@ -114,7 +114,7 @@ const FEATURES = {
     ["spark", "MCP 原生，AI 直接调用", "在 claude.ai、Claude Desktop 或 Claude Code 里添加一个连接器地址，然后直接说：“用 4 个 CPU 跑这个”。"],
     ["box", "隔离容器", "每个任务一个全新容器：系统只读、非特权用户、无法访问宿主机，默认不联网。"],
     ["globe", "小型网站托管", "把 HTML、JS、CSS 和图片发布到独立域名下的公开 HTTPS 地址，闲置自动休眠。"],
-    ["nodes", "可扩展节点池", "任务派发到最空闲的节点，满载时排队。AWS Lambda 节点 <span class=\"tag\">即将推出</span>"],
+    ["nodes", "可扩展节点池", "任务派发到最空闲的节点，满载时排队。AWS Lambda 节点 <span class=\"pill\">即将推出</span>"],
     ["meter", "透明计费", "按任务结算算力时，运行中采样 CPU 和内存，用户和管理员都能看到用量报表。"],
     ["lock", "加密的密钥", "API Key 等存为环境变量，加密保存、自动注入任务，管理员也看不到。"],
   ],
@@ -211,12 +211,12 @@ function applyTexts() {
   document.querySelectorAll("[data-i18n-title]").forEach((n) => { n.title = t(n.dataset.i18nTitle); });
 
   $("#feature-grid").innerHTML = FEATURES[lang].map(([ic, h, p]) =>
-    `<div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[ic]}</svg></div><h3>${h}</h3><p>${p}</p></div>`).join("");
+    `<div class="card"><div class="card-top"><span class="tile-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[ic]}</svg></span></div><h3>${h}</h3><p>${p}</p></div>`).join("");
   $("#how-grid").innerHTML = HOW[lang].map(([h, p], i) =>
-    `<div class="card"><div class="n">0${i + 1}</div><h3>${h}</h3><p>${p}</p></div>`).join("");
+    `<div class="card"><div class="card-top"><b class="tile-icon">0${i + 1}</b></div><h3>${h}</h3><p>${p}</p></div>`).join("");
   $("#site-steps").innerHTML = SITE_STEPS[lang].map((s) => `<li><span>${s}</span></li>`).join("");
   $("#price-list").innerHTML = PRICE_LIST[lang].map((s) => `<li>${esc(s)}</li>`).join("");
-  $("#faq-list").innerHTML = FAQ[lang].map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+  $("#faq-list").innerHTML = FAQ[lang].map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
   renderChips();
   calc();
   if (chatLog().length === 0) renderChat();
@@ -248,20 +248,22 @@ async function playTerm() {
     el.innerHTML = "";
     for (const [cls, text] of DEMO[lang]) {
       if (run !== termRun) return;
-      const line = document.createElement("div");
-      line.className = cls;
+      // the kit colors <b> (prompt, tool name) and <i> (result) in a terminal
+      const line = document.createElement({ c: "b", o: "i" }[cls] || "div"), txt = document.createTextNode("");
+      if (cls === "u") { const p = document.createElement("b"); p.textContent = "› "; line.appendChild(p); }
+      line.appendChild(txt);
       el.appendChild(line);
       if (cls === "u" && !reduce) {
         const caret = document.createElement("span"); caret.className = "caret";
         for (let i = 1; i <= text.length; i++) {
           if (run !== termRun) return;
-          line.textContent = text.slice(0, i); line.appendChild(caret);
+          txt.data = text.slice(0, i); line.appendChild(caret);
           await sleep(28);
         }
         caret.remove();
         await sleep(500);
       } else {
-        line.textContent = text;
+        txt.data = text;
         await sleep(reduce ? 0 : 900);
       }
       line.after(document.createElement("br"));
@@ -287,7 +289,7 @@ async function sendLead(ev) {
   const f = ev.target, msg = $("#lead-msg"), btn = f.querySelector("button");
   const data = Object.fromEntries(new FormData(f).entries());
   msg.className = "form-msg";
-  if (!String(data.contact || "").trim()) { msg.textContent = t("r.need"); msg.classList.add("err"); return; }
+  if (!String(data.contact || "").trim()) { msg.textContent = t("r.need"); msg.classList.add("error"); return; }
   data.lang = lang;
   btn.disabled = true;
   try {
@@ -297,7 +299,7 @@ async function sendLead(ev) {
     f.reset();
     msg.textContent = t("r.ok"); msg.classList.add("ok");
   } catch (e) {
-    msg.textContent = e.message || t("c.err"); msg.classList.add("err");
+    msg.textContent = e.message || t("c.err"); msg.classList.add("error");
   } finally { btn.disabled = false; }
 }
 

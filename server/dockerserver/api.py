@@ -178,7 +178,7 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
     def render_page(name: str) -> HTMLResponse:
         # Asset URLs carry a content hash so browsers / Cloudflare never serve a stale copy.
         html = (static_dir / name).read_text()
-        for asset in ("common.js", "common.css", "welcome.js", "home.css", "home.js"):
+        for asset in ("theme.css", "common.js", "common.css", "welcome.js", "home.css", "home.js"):
             digest = hashlib.sha256((static_dir / asset).read_bytes()).hexdigest()[:12]
             html = html.replace(f"/static/{asset}\"", f"/static/{asset}?v={digest}\"")
         return HTMLResponse(html, headers=page_headers)
