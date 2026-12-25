@@ -115,3 +115,14 @@ def test_user_ui_has_welcome_tab(client):
 def test_admin_has_nodes_tab(client):
     html = client.get("/admin-ui").text
     assert 'data-tab="nodes"' in html and "/admin/nodes" in html and "function loadNodes" in html
+
+
+def test_page_scripts_find_their_elements(client):
+    # Regression: /admin-ui was blank because its script used ids of a section that was not in the page.
+    for page in ("/admin-ui", "/ui"):
+        html = client.get(page).text
+        ids = set(re.findall(r'\bid="([^"]+)"', html))
+        used = set(re.findall(r'\$\("([^"]+)"\)', html + client.get("/static/common.js").text))
+        assert used and used <= ids, (page, used - ids)
+        tabs = set(re.findall(r'<button[^>]* data-tab="(\w+)"', html))
+        assert tabs == set(re.findall(r'<section[^>]* data-tab="(\w+)"', html)), page

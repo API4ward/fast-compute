@@ -120,6 +120,63 @@
       </div>
       <div class="panel"><h2>All sites</h2><div id="sites"></div></div>
     </section>
+    <!-- AWS LAMBDA -->
+    <section data-tab="lambda" class="hidden">
+      <div id="lam-warn"></div>
+      <div class="panel">
+        <div class="row" style="margin-bottom:12px">
+          <h2 style="margin:0">Lambda nodes</h2>
+          <button class="btn primary" id="lam-new">New node</button>
+          <button class="btn" id="lam-refresh">Refresh</button>
+          <span class="muted" id="lam-env"></span>
+        </div>
+        <div id="lam-nodes"></div>
+      </div>
+      <div class="panel hidden" id="lam-edit">
+        <h2 id="lam-edit-title">New Lambda node</h2>
+        <form id="lam-form" class="row">
+          <label>Name <input name="name" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]*"></label>
+          <label>Function name or ARN <input name="function" required maxlength="140"></label>
+          <label>S3 bucket <input name="bucket" required maxlength="63"></label>
+          <label>Region <input name="region" placeholder="eu-west-2"></label>
+          <label>Network <select name="network"><option value="none">none</option><option value="internet">internet</option></select></label>
+          <label>Max concurrent jobs <input name="max_concurrency" type="number" min="1" max="1000" required></label>
+          <label>Images <input name="images"></label>
+          <label>S3 prefix <input name="prefix"></label>
+          <label>Start timeout s <input name="start_timeout" type="number" min="10" max="900" step="any"></label>
+          <label>Stale after s <input name="stale_after" type="number" min="10" max="900" step="any"></label>
+          <label class="inline"><input type="checkbox" name="fresh_sandbox"> fresh sandbox per job</label>
+          <button class="btn primary" type="submit">Save node</button>
+          <button class="btn" type="button" id="lam-form-test">Test these settings</button>
+          <button class="btn" type="button" id="lam-form-cancel">Cancel</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>AWS access key</h2>
+        <p class="muted">Stored encrypted on the server and never shown again, except the last 4 characters of
+          the key id.</p>
+        <div id="lam-cred"></div>
+        <form id="lam-cred-form" class="row" style="margin-top:12px">
+          <label>Access key ID <input name="access_key_id" required autocomplete="off"></label>
+          <label>Secret access key <input name="secret_access_key" type="password" required autocomplete="off"></label>
+          <button class="btn primary" type="submit">Save key</button>
+          <button class="btn danger hidden" type="button" id="lam-cred-clear">Remove key</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Test &amp; debug</h2>
+        <p class="muted">Checks boto3, the key, the function, its async retry setting and S3 read/write, one step
+          at a time. The test job runs a real job on Lambda.</p>
+        <form id="lam-test-form" class="row">
+          <label>Node <select id="lam-test-node"></select></label>
+          <label>Command (optional) <input name="command"></label>
+          <label>Timeout s <input name="timeout_seconds" type="number" min="5" max="60" value="30"></label>
+          <label class="inline"><input type="checkbox" name="run_job"> run a test job</label>
+          <button class="btn primary" type="submit" id="lam-test-btn">Run checks</button>
+        </form>
+        <div id="lam-test-result" style="margin-top:12px"></div>
+      </div>
+    </section>
     <!-- CADDY -->
     <section data-tab="caddy" class="hidden">
       <div class="panel">
