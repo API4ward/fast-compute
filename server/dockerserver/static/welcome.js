@@ -142,7 +142,7 @@ function welcomeLang() {
 }
 
 function codeBlock(text, t) {
-  const btn = el("button", { class: "btn copy", type: "button", onclick: async () => {
+  const btn = el("button", { class: "btn line small copy", type: "button", onclick: async () => {
     try { await navigator.clipboard.writeText(text); btn.textContent = t.copied; setTimeout(() => btn.textContent = t.copy, 1500); }
     catch { /* clipboard unavailable (http or denied): the text is still selectable */ }
   } }, t.copy);
@@ -159,16 +159,16 @@ async function renderWelcome(container, opts = {}) {
   const draw = (lang) => {
     const t = WELCOME_TEXT[lang];
     const base = location.origin, mcp = base + "/mcp";
-    const langBtn = (code, label) => el("button", { class: "btn" + (code === lang ? " primary" : ""), type: "button",
+    const langBtn = (code, label) => el("button", { class: "btn small" + (code === lang ? "" : " line"), type: "button",
       onclick: () => { try { localStorage.setItem(WELCOME_LANG_KEY, code); } catch {} draw(code); } }, label);
     const firstJob = JSON.stringify({ command: "python main.py",
       files: { "main.py": "import platform\nprint('hello from', platform.node())\nprint(sum(range(10**7)))" },
       cpus: 1, mem_mb: 256, wait: 30 }, null, 1).replace(/\n\s*/g, " ");
     clear(container).append(
       el("div", { class: "panel welcome" },
-        el("div", { class: "row", style: "justify-content:space-between;align-items:center" },
+        el("div", { class: "field-row", style: "justify-content:space-between;align-items:center" },
           el("h2", { style: "margin:0" }, t.title),
-          el("div", { class: "row" }, langBtn("zh", "中文"), langBtn("en", "English"))),
+          el("div", { class: "field-row" }, langBtn("zh", "中文"), langBtn("en", "English"))),
         el("p", {}, t.intro),
         opts.me ? el("p", { class: "muted" }, el("strong", {}, t.yourAccount + ": "), t.limitsLine(opts.me)) : null,
         opts.dashboardLink ? el("p", {}, el("a", { href: "/ui" }, t.signIn + " →")) : null),

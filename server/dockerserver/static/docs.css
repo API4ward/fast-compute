@@ -1,0 +1,18 @@
+/* /docs and /redoc. The kit is in the layer "kit"; the generated viewers start from the browser's
+   defaults again, and their own unlayered rules come on top. */
+@layer kit, viewer;
+@layer viewer { :is(#swagger-ui, #redoc) :not(svg, svg *) { all: revert; } }
+html, html.dark-mode, html.dark-mode body { background: var(--page); }
+body { margin: 0; background: var(--page); }
+.top .in { min-height: 60px; }
+.top .btn { margin-left: auto; }
+.swagger-ui, .swagger-ui :is(.info .title, .opblock-tag, .btn, label, table thead tr :is(td, th), .opblock .opblock-summary-description,
+  .opblock-description-wrapper, .response-col_status, .tab li, .info :is(p, li, table)) { font-family: var(--font); }
+.swagger-ui :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.top .in.wide { max-width: none; }
+#swagger-ui :is(.swagger-ui, .scheme-container) { background: var(--page); }
+#swagger-ui .btn.authorize { color: var(--accent); border-color: var(--accent); }
+#swagger-ui .btn.authorize :is(svg, svg *) { fill: var(--accent); }
+#swagger-ui .info a { color: var(--link); }
+#swagger-ui .opblock-body { overflow-x: auto; }
+@media (prefers-color-scheme: dark) { #redoc .react-tabs__tab--selected { background: var(--tint); } }

@@ -3,26 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>fast-compute Admin</title>
+<link rel="stylesheet" href="/static/theme.css">
 <link rel="stylesheet" href="/static/common.css">
 </head>
-<body>
+<body class="console">
 <div id="login" class="panel hidden">
-  <a class="brand" href="/" title="fast-compute home"><span class="mark">fc</span><h2 style="margin:0">fast-compute</h2><span class="tag">Admin</span></a>
-  <form id="login-form">
-    <label class="muted" for="token-input">Admin access token</label>
+  <a class="brand" href="/" title="fast-compute home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M17.5 6 9 18h6l-1.5 8L22 14h-6z"/></svg><h2 style="margin:0">fast-compute</h2><span class="pill">Admin</span></a>
+  <form id="login-form" class="form">
+    <label for="token-input">Admin access token</label>
     <input id="token-input" type="password" autocomplete="off" placeholder="ds_…" required>
-    <button class="btn primary" type="submit">Sign in</button>
-    <p id="login-err" class="muted"></p>
+    <button class="btn small" type="submit">Sign in</button>
+    <p id="login-err" class="error"></p>
     <p class="muted">The token is kept in this tab's session storage only.</p>
   </form>
 </div>
 
 <div id="app" class="hidden">
-  <header>
-    <a class="brand" href="/" title="fast-compute home"><span class="mark">fc</span><h1>fast-compute</h1><span class="tag">Admin</span></a>
+  <header class="top"><div class="in wide">
+    <a class="brand" href="/" title="fast-compute home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M17.5 6 9 18h6l-1.5 8L22 14h-6z"/></svg><h1>fast-compute</h1><span class="pill">Admin</span></a>
     <nav>
-      <button data-tab="users" class="active">Users</button>
+      <button data-tab="users" aria-current="page">Users</button>
       <button data-tab="jobs">Jobs</button>
       <button data-tab="nodes">Nodes</button>
       <button data-tab="usage">Usage</button>
@@ -31,15 +33,15 @@
       <button data-tab="caddy">Caddy</button>
     </nav>
     <span class="who" id="who"></span>
-    <button class="btn" id="logout">Sign out</button>
-  </header>
-  <main>
+    <button class="btn line small" id="logout">Sign out</button>
+  </div></header>
+  <main class="in wide">
     <!-- USERS -->
     <section data-tab="users">
       <div class="panel">
         <h2>Create user</h2>
-        <form id="create-form" class="row">
-          <label>Name <input name="name" required pattern="[A-Za-z0-9_.@-]+"></label>
+        <form id="create-form" class="field-row">
+          <label>Name <input name="name" required pattern="[A-Za-z0-9_.@\-]+"></label>
           <label>Role <select name="role"><option value="user">user</option><option value="admin">admin</option></select></label>
           <label>Max CPUs <input name="max_cpus" type="number" step="0.1" min="0.1" value="1"></label>
           <label>Max MB <input name="max_mem_mb" type="number" step="32" min="32" value="256"></label>
@@ -47,7 +49,7 @@
           <label>Concurrent <input name="max_concurrent_jobs" type="number" min="1" value="2"></label>
           <label>Network <select name="allow_network"><option value="false">no</option><option value="true">yes</option></select></label>
           <label>Max sites <input name="max_sites" type="number" min="0" value="3"></label>
-          <button class="btn primary" type="submit">Create</button>
+          <button class="btn small" type="submit">Create</button>
         </form>
         <div id="new-token"></div>
       </div>
@@ -58,13 +60,13 @@
     <!-- JOBS -->
     <section data-tab="jobs" class="hidden">
       <div class="panel">
-        <div class="row" style="margin-bottom:12px">
+        <div class="field-row" style="margin-bottom:12px">
           <h2 style="margin:0">Recent jobs (all users, read-only)</h2>
           <label>Status <select id="job-status">
             <option value="">any</option><option>running</option><option>queued</option><option>succeeded</option>
             <option>failed</option><option>timeout</option><option>stopped</option><option>out_of_credits</option><option>killed_by_admin</option><option>lost</option><option>error</option>
           </select></label>
-          <button class="btn" id="jobs-refresh">Refresh</button>
+          <button class="btn line small" id="jobs-refresh">Refresh</button>
         </div>
         <p class="muted">Admins see job metadata only — no commands, code or logs, and cannot stop a
           single job. To stop a user's work, suspend the user (Users → Open).</p>
@@ -75,9 +77,9 @@
     <!-- NODES -->
     <section data-tab="nodes" class="hidden">
       <div class="panel">
-        <div class="row" style="margin-bottom:12px">
+        <div class="field-row" style="margin-bottom:12px">
           <h2 style="margin:0">Compute nodes</h2>
-          <button class="btn" id="nodes-refresh">Check now</button>
+          <button class="btn line small" id="nodes-refresh">Check now</button>
           <label class="inline"><input type="checkbox" id="nodes-auto" checked> auto-refresh (20 s)</label>
           <span class="muted" id="nodes-checked"></span>
         </div>
@@ -97,10 +99,10 @@
     <section data-tab="usage" class="hidden">
       <div class="panel">
         <h2>Usage report</h2>
-        <form id="usage-form" class="row">
+        <form id="usage-form" class="field-row">
           <label>From (UTC) <input type="date" name="start"></label>
           <label>To (exclusive) <input type="date" name="end"></label>
-          <button class="btn primary" type="submit">Run</button>
+          <button class="btn small" type="submit">Run</button>
         </form>
         <p class="muted">Jobs counted by start time. Cost in credit-hours (1 h = 1 CPU + 256 MB for 1 hour).</p>
         <div id="usage"></div>
@@ -109,9 +111,9 @@
     <!-- SITES -->
     <section data-tab="sites" class="hidden">
       <div class="panel">
-        <div class="row" style="margin-bottom:12px">
+        <div class="field-row" style="margin-bottom:12px">
           <h2 style="margin:0">Site containers per user</h2>
-          <button class="btn" id="sites-refresh">Refresh</button>
+          <button class="btn line small" id="sites-refresh">Refresh</button>
         </div>
         <p class="muted">Each static site runs in its own small nginx container (32 MB, 0.25 CPU) that
           starts on the first visit and is stopped after an idle hour. Admins see metadata and usage
@@ -120,13 +122,72 @@
       </div>
       <div class="panel"><h2>All sites</h2><div id="sites"></div></div>
     </section>
+    <!-- AWS LAMBDA -->
+    <section data-tab="lambda" class="hidden">
+      <div id="lam-warn"></div>
+      <div class="panel">
+        <div class="field-row" style="margin-bottom:12px">
+          <h2 style="margin:0">Lambda nodes</h2>
+          <button class="btn small" id="lam-new">New node</button>
+          <button class="btn line small" id="lam-refresh">Refresh</button>
+          <span class="muted" id="lam-env"></span>
+        </div>
+        <div id="lam-nodes"></div>
+      </div>
+      <div class="panel hidden" id="lam-edit">
+        <h2 id="lam-edit-title">New Lambda node</h2>
+        <form id="lam-form" class="field-row">
+          <label>Name <input name="name" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]*"></label>
+          <label>Function name or ARN <input name="function" required maxlength="140"></label>
+          <label>S3 bucket <input name="bucket" required maxlength="63"></label>
+          <label>Region <input name="region" placeholder="eu-west-2"></label>
+          <label>Network <select name="network"><option value="none">none</option><option value="internet">internet</option></select></label>
+          <label>Max concurrent jobs <input name="max_concurrency" type="number" min="1" max="1000" required></label>
+          <label>Images <input name="images"></label>
+          <label>S3 prefix <input name="prefix"></label>
+          <label>Start timeout s <input name="start_timeout" type="number" min="10" max="900" step="any"></label>
+          <label>Stale after s <input name="stale_after" type="number" min="10" max="900" step="any"></label>
+          <label>S3 endpoint URL (optional) <input name="s3_endpoint_url" placeholder="AWS default" pattern="https?://[A-Za-z0-9.:_\-]+/?"></label>
+          <label>Lambda endpoint URL (optional) <input name="lambda_endpoint_url" placeholder="AWS default" pattern="https?://[A-Za-z0-9.:_\-]+/?"></label>
+          <label class="inline"><input type="checkbox" name="fresh_sandbox"> fresh sandbox per job</label>
+          <button class="btn small" type="submit">Save node</button>
+          <button class="btn line small" type="button" id="lam-form-test">Test these settings</button>
+          <button class="btn line small" type="button" id="lam-form-cancel">Cancel</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>AWS access key</h2>
+        <p class="muted">Stored encrypted on the server and never shown again, except the last 4 characters of
+          the key id.</p>
+        <div id="lam-cred"></div>
+        <form id="lam-cred-form" class="field-row" style="margin-top:12px">
+          <label>Access key ID <input name="access_key_id" required minlength="16" maxlength="128" autocomplete="off"></label>
+          <label>Secret access key <input name="secret_access_key" type="password" required minlength="16" maxlength="256" autocomplete="off"></label>
+          <button class="btn small" type="submit">Save key</button>
+          <button class="btn line small danger hidden" type="button" id="lam-cred-clear">Remove key</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Test &amp; debug</h2>
+        <p class="muted">Checks boto3, the key, the function, its async retry setting and S3 read/write, one step
+          at a time. The test job runs a real job on Lambda.</p>
+        <form id="lam-test-form" class="field-row">
+          <label>Node <select id="lam-test-node"></select></label>
+          <label>Command (optional) <input name="command"></label>
+          <label>Timeout s <input name="timeout_seconds" type="number" min="5" max="60" value="30"></label>
+          <label class="inline"><input type="checkbox" name="run_job"> run a test job</label>
+          <button class="btn small" type="submit" id="lam-test-btn">Run checks</button>
+        </form>
+        <div id="lam-test-result" style="margin-top:12px"></div>
+      </div>
+    </section>
     <!-- CADDY -->
     <section data-tab="caddy" class="hidden">
       <div class="panel">
-        <div class="row" style="margin-bottom:12px">
+        <div class="field-row" style="margin-bottom:12px">
           <h2 style="margin:0">Caddy (HTTPS front door)</h2>
-          <button class="btn" id="caddy-refresh">Refresh</button>
-          <button class="btn hidden" id="caddy-reload">Load file into Caddy</button>
+          <button class="btn line small" id="caddy-refresh">Refresh</button>
+          <button class="btn line small hidden" id="caddy-reload">Load file into Caddy</button>
         </div>
         <div id="caddy-status"></div>
         <h3>Running sites</h3>
@@ -138,11 +199,11 @@
           Caddy first (Caddy keeps the old config if the new one fails) and only then saves the file; the
           previous file is kept as a backup below. Validate and Apply always use Caddy's whole root config, so
           sites from other imported Caddyfiles stay. Use absolute paths in <code>import</code> lines.</p>
-        <textarea id="caddy-editor" class="code" spellcheck="false" autocomplete="off" rows="28"></textarea>
-        <div class="row" style="margin-top:8px">
-          <button class="btn" id="caddy-validate">Validate</button>
-          <button class="btn primary" id="caddy-apply">Apply</button>
-          <button class="btn" id="caddy-revert">Discard edits</button>
+        <textarea id="caddy-editor" class="editor" spellcheck="false" autocomplete="off" rows="28"></textarea>
+        <div class="field-row" style="margin-top:8px">
+          <button class="btn line small" id="caddy-validate">Validate</button>
+          <button class="btn small" id="caddy-apply">Apply</button>
+          <button class="btn line small" id="caddy-revert">Discard edits</button>
           <span class="muted" id="caddy-dirty"></span>
         </div>
         <div id="caddy-result" style="margin-top:12px"></div>
@@ -176,11 +237,11 @@ async function loadUsers() {
       ["ID", "Name", "Role", "Active", { label: "Balance h", num: true }, { label: "Max CPU", num: true },
        { label: "Max MB", num: true }, { label: "Max run s", num: true }, { label: "Conc.", num: true }, "Net", ""],
       users.map(u => el("tr", {},
-        td(u.id), td(u.name), td(u.role), td(u.active ? "yes" : el("span", { class: "s-error" }, "disabled")),
+        td(u.id), td(u.name), td(u.role), td(u.active ? "yes" : el("span", { class: "error" }, "disabled")),
         td(fmtH(u.balance_hours, 3), "num"), td(u.max_cpus, "num"), td(u.max_mem_mb, "num"),
         td(u.max_run_seconds, "num"), td(u.max_concurrent_jobs, "num"), td(u.allow_network ? "yes" : "no"),
-        td(el("button", { class: "btn", onclick: () => openUser(u.id) }, "Open"))))));
-  } catch (e) { clear(box).append(el("p", { class: "s-error" }, e.message)); }
+        td(el("button", { class: "btn line small", onclick: () => openUser(u.id) }, "Open"))))));
+  } catch (e) { clear(box).append(el("p", { class: "error" }, e.message)); }
 }
 
 async function openUser(id) {
@@ -189,7 +250,7 @@ async function openUser(id) {
   let u;
   try { u = await api(`/admin/users/${id}`); } catch (e) { box.append(el("p", {}, e.message)); return; }
   const num = (name, step, val) => el("input", { name, type: "number", step, value: val });
-  const limitsForm = el("form", { class: "row" },
+  const limitsForm = el("form", { class: "field-row" },
     el("label", {}, "Max CPUs", num("max_cpus", "0.1", u.max_cpus)),
     el("label", {}, "Max MB", num("max_mem_mb", "32", u.max_mem_mb)),
     el("label", {}, "Max run s", num("max_run_seconds", "1", u.max_run_seconds)),
@@ -201,7 +262,7 @@ async function openUser(id) {
     el("label", {}, "Role", el("select", { name: "role" },
       el("option", { value: "user", selected: u.role === "user" }, "user"),
       el("option", { value: "admin", selected: u.role === "admin" }, "admin"))),
-    el("button", { class: "btn primary", type: "submit" }, "Save limits"));
+    el("button", { class: "btn small", type: "submit" }, "Save limits"));
   limitsForm.addEventListener("submit", async ev => {
     ev.preventDefault();
     const f = new FormData(limitsForm);
@@ -214,11 +275,11 @@ async function openUser(id) {
     } catch (e) { showMsg(box, e.message); }
   });
 
-  const creditForm = el("form", { class: "row" },
+  const creditForm = el("form", { class: "field-row" },
     el("label", {}, "Hours (negative deducts)", el("input", { name: "hours", type: "number", step: "any", required: true })),
     el("label", {}, "Reason", el("select", { name: "reason" }, el("option", {}, "topup"), el("option", {}, "adjust"))),
     el("label", {}, "Note", el("input", { name: "note", maxlength: 500, style: "width:260px" })),
-    el("button", { class: "btn primary", type: "submit" }, "Apply"));
+    el("button", { class: "btn small", type: "submit" }, "Apply"));
   creditForm.addEventListener("submit", async ev => {
     ev.preventDefault();
     const f = new FormData(creditForm);
@@ -230,12 +291,12 @@ async function openUser(id) {
     } catch (e) { showMsg(box, e.message); }
   });
 
-  const toggle = el("button", { class: "btn " + (u.active ? "danger" : ""), onclick: async () => {
+  const toggle = el("button", { class: "btn line small" + (u.active ? " danger" : ""), onclick: async () => {
     if (u.active && !confirm(`Disable ${u.name}? Their tokens stop working; running jobs continue.`)) return;
     try { await api(`/admin/users/${id}/${u.active ? "disable" : "enable"}`, { method: "POST" }); openUser(id); loadUsers(); }
     catch (e) { showMsg(box, e.message); }
   } }, u.active ? "Disable account" : "Enable account");
-  const suspend = el("button", { class: "btn danger", onclick: async () => {
+  const suspend = el("button", { class: "btn line small danger", onclick: async () => {
     if (!confirm(`Suspend ${u.name}? This disables the account AND kills all of their running jobs.`)) return;
     suspend.disabled = true;
     try {
@@ -245,7 +306,7 @@ async function openUser(id) {
     } catch (e) { showMsg(box, e.message); suspend.disabled = false; }
   } }, "Suspend (kill all jobs)");
 
-  const del = el("button", { class: "btn danger", onclick: async () => {
+  const del = el("button", { class: "btn line small danger", onclick: async () => {
     if (!confirm(`Delete ${u.name}? This kills their running jobs and permanently deletes their sites ` +
                  `(containers and files), saved variables and tokens. Job and credit history is kept.`)) return;
     if (prompt(`Type the user name (${u.name}) to confirm`) !== u.name) return;
@@ -260,7 +321,7 @@ async function openUser(id) {
   } }, "Delete user");
 
   const tokenOut = el("div");
-  const newTok = el("button", { class: "btn", onclick: async () => {
+  const newTok = el("button", { class: "btn line small", onclick: async () => {
     try {
       const t = await api(`/admin/users/${id}/tokens`, { method: "POST", body: { name: "admin-ui" } });
       clear(tokenOut).append(el("p", {}, "New token (shown once — copy it now):"), el("div", { class: "token" }, t.token));
@@ -274,7 +335,7 @@ async function openUser(id) {
     clear(tokensBox).append(table(["ID", "Name", "Prefix", "Created", "Last used", "Status", ""],
       toks.map(t => el("tr", {}, td(t.id), td(t.name), td(t.prefix + "…"), td(fmtTime(t.created_at)),
         td(fmtTime(t.last_used_at)), td(t.revoked_at ? "revoked" : "active"),
-        td(t.revoked_at ? "" : el("button", { class: "btn danger", onclick: async () => {
+        td(t.revoked_at ? "" : el("button", { class: "btn line small danger", onclick: async () => {
           if (!confirm(`Revoke token ${t.prefix}…?`)) return;
           try { await api(`/admin/tokens/${t.id}`, { method: "DELETE" }); loadTokens(); }
           catch (e) { showMsg(box, e.message); }
@@ -282,14 +343,14 @@ async function openUser(id) {
   }
 
   box.append(
-    el("div", { class: "row" }, el("h2", { style: "margin:0" }, `${u.name} `, el("span", { class: "muted" }, `#${u.id} · ${u.role}`)),
-      el("button", { class: "btn", onclick: () => box.classList.add("hidden") }, "Close")),
-    el("div", { class: "stats", style: "margin:12px 0" },
+    el("div", { class: "field-row" }, el("h2", { style: "margin:0" }, `${u.name} `, el("span", { class: "muted" }, `#${u.id} · ${u.role}`)),
+      el("button", { class: "btn line small", onclick: () => box.classList.add("hidden") }, "Close")),
+    el("div", { class: "tiles", style: "margin:12px 0" },
       el("div", { class: "stat" }, el("div", { class: "v" }, fmtH(u.balance_hours, 3)), el("div", { class: "k" }, "balance (credit-hours)")),
       el("div", { class: "stat" }, el("div", { class: "v" }, u.active ? "active" : "disabled"), el("div", { class: "k" }, "status"))),
     el("h3", {}, "Limits"), limitsForm,
     el("h3", {}, "Credits"), creditForm,
-    el("h3", {}, "Access"), el("div", { class: "row" }, toggle, suspend, newTok, del), tokenOut, tokensBox,
+    el("h3", {}, "Access"), el("div", { class: "field-row" }, toggle, suspend, newTok, del), tokenOut, tokensBox,
     el("h3", {}, "Sites (containers)"), sitesBox,
     el("h3", {}, "Ledger"), ledgerBox,
     el("h3", {}, "Recent jobs"), jobsBox);
@@ -313,7 +374,7 @@ async function loadJobs() {
   try {
     const jobs = await api(`/admin/jobs?limit=100${st ? "&status=" + encodeURIComponent(st) : ""}`);
     clear(box).append(adminJobsTable(jobs));
-  } catch (e) { clear(box).append(el("p", { class: "s-error" }, e.message)); }
+  } catch (e) { clear(box).append(el("p", { class: "error" }, e.message)); }
 }
 
 async function loadUsage(ev) {
@@ -331,7 +392,7 @@ async function loadUsage(ev) {
     clear(box).append(table(["User", { label: "Jobs", num: true }, { label: "Run time", num: true },
       { label: "CPU-hours", num: true }, { label: "GB-hours", num: true }, { label: "Cost h", num: true }, { label: "Balance h", num: true }],
       r.users.map(u => row(u.name, u, u.balance_hours)).concat([row(el("b", {}, "Total"), r.total, null)])));
-  } catch (e) { clear(box).append(el("p", { class: "s-error" }, e.message)); }
+  } catch (e) { clear(box).append(el("p", { class: "error" }, e.message)); }
 }
 
 function fmtBytes(b) {
@@ -350,7 +411,7 @@ function sitesTable(sites, { showUser = true } = {}) {
     sites.map(s => el("tr", {},
       showUser ? td(s.user) : null,
       td(s.published ? el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.site) : s.site),
-      td(el("span", {}, el("span", { class: "badge " + (s.awake ? "s-running" : "s-stopped") }, s.awake ? "awake" : "asleep"),
+      td(el("span", {}, el("span", { class: "pill" + (s.awake ? "" : " warn") }, s.awake ? "awake" : "asleep"),
          " ", el("span", { class: "muted" }, s.container))),
       td(s.published ? "yes" : "no"), td(s.file_count, "num"), td(fmtBytes(s.bytes_stored), "num"),
       td(s.requests, "num"), td(fmtBytes(s.bytes_served), "num"), td(s.wake_count, "num"),
@@ -375,7 +436,7 @@ async function loadSites() {
         td(fmtBytes(u.bytes), "num"), td(u.requests, "num"), td(fmtBytes(u.served), "num"),
         td(fmtH(u.hours, 2), "num"), td(fmtH(u.cost, 3), "num")); })) : el("p", { class: "muted" }, "No sites yet."));
     clear(box).append(sitesTable(sites));
-  } catch (e) { clear(box).append(el("p", { class: "s-error" }, e.message)); }
+  } catch (e) { clear(box).append(el("p", { class: "error" }, e.message)); }
 }
 
 // ----- Nodes -----
@@ -401,14 +462,14 @@ function meter(used, cap, unit, digits = 1) {
 }
 
 function nodeStatusBadge(n) {
-  const cls = { online: "s-succeeded", draining: "s-timeout", offline: "s-error" }[n.status] || "";
-  return el("span", { class: "badge " + cls }, n.status);
+  const cls = { online: " good", draining: " warn", offline: " bad" }[n.status] || "";
+  return el("span", { class: "pill" + cls }, n.status);
 }
 
 function nodeCard(n) {
   const busy = n.running_jobs.length;
   const mismatch = n.online && n.node_active_jobs != null && n.node_active_jobs !== busy;
-  const drainBtn = el("button", { class: "btn" + (n.draining ? " primary" : ""), onclick: async () => {
+  const drainBtn = el("button", { class: "btn small" + (n.draining ? "" : " line"), onclick: async () => {
     if (!n.draining && !confirm(`Drain ${n.name}? It gets no new jobs; its ${busy} running job(s) finish normally.`)) return;
     drainBtn.disabled = true;
     try { await api(`/admin/nodes/${encodeURIComponent(n.name)}/${n.draining ? "undrain" : "drain"}`, { method: "POST" }); }
@@ -419,14 +480,14 @@ function nodeCard(n) {
   const kv = (k, v) => el("div", {}, el("div", { class: "k" }, k), el("div", {}, v));
   const lam = n.kind === "lambda" ? (n.lambda || {}) : null;
   return el("div", { class: "node-card" },
-    el("div", { class: "row", style: "align-items:center" },
+    el("div", { class: "field-row", style: "align-items:center" },
       el("h3", { style: "margin:0" }, n.name), nodeStatusBadge(n),
-      lam ? el("span", { class: "badge" }, "AWS Lambda") : null,
+      lam ? el("span", { class: "pill" }, "AWS Lambda") : null,
       el("span", { class: "muted" }, n.url || ""),
       el("span", { style: "margin-left:auto" }, drainBtn)),
-    !n.online ? el("p", { class: "s-error" },
+    !n.online ? el("p", { class: "error" },
       `Unreachable${n.down_since ? " since " + fmtTime(n.down_since) + " UTC (" + ago(n.down_since) + ")" : ""}: ${n.error || "no answer"}`) : null,
-    el("div", { class: "stats", style: "margin:10px 0" },
+    el("div", { class: "tiles", style: "margin:10px 0" },
       ...(lam ? [
         el("div", { class: "stat" }, el("div", { class: "k" }, "Concurrent jobs"),
           n.slots ? meter(n.slots.used, n.slots.max, "slots") : meter(null)),
@@ -482,7 +543,7 @@ async function loadNodes({ probe = true } = {}) {
     const tot = (f, k) => on.reduce((a, n) => a + (n[f] ? n[f][k] : 0), 0);
     const jobs = ns.flatMap(n => n.running_jobs.map(j => ({ ...j, node: n.name })))
       .concat(r.local_running_jobs.map(j => ({ ...j, node: "local" })));
-    clear(sum).append(el("div", {}, el("div", { class: "stats", style: "margin-bottom:8px" },
+    clear(sum).append(el("div", {}, el("div", { class: "tiles", style: "margin-bottom:8px" },
       el("div", { class: "stat" }, el("div", { class: "v" }, `${on.length} / ${ns.length}`), el("div", { class: "k" }, "nodes online")),
       el("div", { class: "stat" }, el("div", { class: "v" }, `${+tot("free", "cpus").toFixed(2)} / ${+tot("capacity", "cpus").toFixed(2)}`), el("div", { class: "k" }, "free / total cores")),
       el("div", { class: "stat" }, el("div", { class: "v" }, `${(tot("free", "mem_mb") / 1024).toFixed(1)} / ${(tot("capacity", "mem_mb") / 1024).toFixed(1)}`), el("div", { class: "k" }, "free / total GB")),
@@ -493,7 +554,7 @@ async function loadNodes({ probe = true } = {}) {
     clear(box).append(...ns.map(nodeCard));
     clear($("nodes-jobs")).append(nodeJobsTable(jobs));
     $("nodes-checked").textContent = `checked ${fmtTime(r.checked_at)} UTC` + (r.heartbeat_seconds ? ` · background check every ${r.heartbeat_seconds}s` : "");
-  } catch (e) { clear(box).append(el("p", { class: "s-error" }, e.message)); }
+  } catch (e) { clear(box).append(el("p", { class: "error" }, e.message)); }
 }
 
 function nodesAuto(on) {
@@ -533,16 +594,16 @@ async function loadCaddy({ keepEdits = false } = {}) {
     const sync = c.in_sync === true ? el("span", { class: "s-succeeded" }, "running config matches the file")
       : c.in_sync === false ? el("span", { class: "s-timeout" }, "running config differs from the file")
       : el("span", { class: "muted" }, "–");
-    clear(st).append(el("div", { class: "stats" },
+    clear(st).append(el("div", { class: "tiles" },
       el("div", { class: "stat" }, el("div", { class: "v" }, c.reachable ? "up" : "unreachable"), el("div", { class: "k" }, "admin API " + c.admin_url)),
       el("div", { class: "stat" }, el("div", { class: "v", style: "font-size:15px" }, sync), el("div", { class: "k" }, c.path))),
       ...(c.root && c.root.found ? [el("p", { class: "muted" }, `Caddy starts from ${c.root.path}, which imports this file`
         + (c.root.other_imports.length ? ` and also ${c.root.other_imports.join(", ")} (kept as they are on every Apply).` : "."))] : []),
-      ...(c.error ? [el("p", { class: "s-error" }, c.error)] : []));
+      ...(c.error ? [el("p", { class: "error" }, c.error)] : []));
     $("caddy-reload").classList.toggle("hidden", c.in_sync !== false);
     clear($("caddy-sites")).append(caddySitesTable(c.running_sites));
     caddyMarkDirty();
-  } catch (e) { clear(st).append(el("p", { class: "s-error" }, e.message)); }
+  } catch (e) { clear(st).append(el("p", { class: "error" }, e.message)); }
   loadCaddyBackups();
 }
 
@@ -552,7 +613,7 @@ async function loadCaddyBackups() {
     const bs = await api("/admin/caddy/backups");
     clear(box).append(bs.length ? table(["Saved (UTC)", "Replaced by", { label: "Size", num: true }, ""],
       bs.map(b => el("tr", {}, td(fmtTime(b.saved_at)), td(b.replaced_by), td(fmtBytes(b.bytes), "num"),
-        td(el("button", { class: "btn", onclick: async () => {
+        td(el("button", { class: "btn line small", onclick: async () => {
           try {
             $("caddy-editor").value = await api(`/admin/caddy/backups/${encodeURIComponent(b.name)}`, { raw: true });
             caddyMarkDirty();
@@ -561,12 +622,12 @@ async function loadCaddyBackups() {
           } catch (e) { showMsg($("caddy-result"), e.message); }
         } }, "Load into editor")))))
       : el("p", { class: "muted" }, "No backups yet (one is made on every Apply)."));
-  } catch (e) { clear(box).append(el("p", { class: "s-error" }, e.message)); }
+  } catch (e) { clear(box).append(el("p", { class: "error" }, e.message)); }
 }
 
 function caddyShowResult(r, okText) {
   const box = clear($("caddy-result"));
-  if (r.ok === false) { box.append(el("p", { class: "s-error" }, "Invalid:"), el("pre", { class: "logs" }, r.error)); return; }
+  if (r.ok === false) { box.append(el("p", { class: "error" }, "Invalid:"), el("pre", { class: "logs" }, r.error)); return; }
   box.append(el("p", { class: "s-succeeded" }, okText));
   if (r.warnings && r.warnings.length)
     box.append(el("pre", { class: "logs" }, r.warnings.map(w => `${w.file || ""}:${w.line || ""} ${w.directive || ""} ${w.message || JSON.stringify(w)}`).join("\n")));
@@ -599,7 +660,7 @@ $("caddy-apply").addEventListener("click", async () => {
     caddyShowResult(r, "Applied and saved." + (r.backup ? ` Previous file kept as ${r.backup}.` : ""));
     caddyBase = null; await loadCaddy();
   } catch (e) {
-    clear($("caddy-result")).append(el("p", { class: "s-error" }, "Not applied:"), el("pre", { class: "logs" }, e.message));
+    clear($("caddy-result")).append(el("p", { class: "error" }, "Not applied:"), el("pre", { class: "logs" }, e.message));
   } finally { btn.disabled = false; }
 });
 $("caddy-reload").addEventListener("click", async () => {
@@ -612,18 +673,18 @@ $("caddy-reload").addEventListener("click", async () => {
 let lamState = null;
 
 function lamBadge(n) {
-  if (n.shadowed_by_env) return el("span", { class: "badge s-timeout" }, "overridden by .env");
-  if (n.online == null) return el("span", { class: "badge" }, "not checked");
-  return n.online ? el("span", { class: "badge s-succeeded" }, n.draining ? "online · draining" : "online")
-                  : el("span", { class: "badge s-error" }, "offline");
+  if (n.shadowed_by_env) return el("span", { class: "pill warn" }, "overridden by .env");
+  if (n.online == null) return el("span", { class: "pill" }, "not checked");
+  return n.online ? el("span", { class: "pill good" }, n.draining ? "online · draining" : "online")
+                  : el("span", { class: "pill bad" }, "offline");
 }
 
 async function loadLambda() {
-  try { lamState = await api("/admin/lambda"); } catch (e) { clear($("lam-nodes")).append(el("p", { class: "s-error" }, e.message)); return; }
+  try { lamState = await api("/admin/lambda"); } catch (e) { clear($("lam-nodes")).append(el("p", { class: "error" }, e.message)); return; }
   const st = lamState, c = st.credentials;
-  clear($("lam-warn")).append(
-    !st.boto3 ? el("div", { class: "msg err" }, "boto3 is not installed on the server: run pip install -r requirements.txt in server/ and restart.") : null,
-    st.load_error ? el("div", { class: "msg err" }, st.load_error) : null);
+  clear($("lam-warn")).append(...[
+    !st.boto3 ? el("div", { class: "notice bad" }, "boto3 is not installed on the server: run pip install -r requirements.txt in server/ and restart.") : null,
+    st.load_error ? el("div", { class: "notice bad" }, st.load_error) : null].filter(Boolean));
   clear($("lam-cred")).append(el("div", { class: "kv" },
     kv("Saved key", c.set ? `${c.key_id_hint} (saved ${fmtTime(c.updated_at)} by ${c.updated_by || "?"})` : "none"),
     kv("Used by nodes saved here", c.in_use),
@@ -631,16 +692,16 @@ async function loadLambda() {
   $("lam-cred-clear").classList.toggle("hidden", !c.set);
   const rows = st.nodes.map(n => el("tr", {},
     td(el("b", {}, n.name)), td(lamBadge(n)), td(n.function, "wrap"), td(n.bucket, "wrap"), td(n.region || "default"),
-    td(n.network), td(n.max_concurrency, "num"), td(n.error || "", "wrap s-error"),
-    td(el("span", { class: "row", style: "gap:6px;flex-wrap:nowrap" },
-      el("button", { class: "btn", onclick: () => lamEdit(n) }, "Edit"),
-      el("button", { class: "btn", onclick: () => lamTest({ name: n.name }) }, "Test"),
-      el("button", { class: "btn danger", onclick: () => lamDelete(n.name) }, "Delete")))));
+    td(n.network), td(n.max_concurrency, "num"), td(n.error || "", "wrap error"),
+    td(el("span", { class: "field-row", style: "gap:6px;flex-wrap:nowrap" },
+      el("button", { class: "btn line small", onclick: () => lamEdit(n) }, "Edit"),
+      el("button", { class: "btn line small", onclick: () => lamTest({ name: n.name }) }, "Test"),
+      el("button", { class: "btn line small danger", onclick: () => lamDelete(n.name) }, "Delete")))));
   const envRows = st.env_nodes.map(n => el("tr", {},
-    td(el("b", {}, n.name)), td(n.online == null ? el("span", { class: "badge" }, "not checked") : lamBadge(n)),
+    td(el("b", {}, n.name)), td(n.online == null ? el("span", { class: "pill" }, "not checked") : lamBadge(n)),
     td(n.function, "wrap"), td(n.bucket, "wrap"), td(n.region || "default"), td(n.network), td("–", "num"),
     td(n.error || `server/.env · credentials: ${n.credentials}`, "wrap"),
-    td(el("button", { class: "btn", onclick: () => lamTest({ name: n.name }) }, "Test"))));
+    td(el("button", { class: "btn line small", onclick: () => lamTest({ name: n.name }) }, "Test"))));
   clear($("lam-nodes")).append(rows.length || envRows.length
     ? table(["Name", "Status", "Function", "Bucket", "Region", "Network", { label: "Slots", num: true }, "Last error", ""], rows.concat(envRows))
     : el("p", { class: "muted" }, "No Lambda node yet. Click New node."));
@@ -655,6 +716,7 @@ function lamFormData() {
   const n = { function: f.get("function").trim(), bucket: f.get("bucket").trim(), region: f.get("region").trim(),
     network: f.get("network"), max_concurrency: +f.get("max_concurrency"), images: f.get("images"),
     prefix: f.get("prefix").trim(), start_timeout: +f.get("start_timeout"), stale_after: +f.get("stale_after"),
+    s3_endpoint_url: f.get("s3_endpoint_url").trim(), lambda_endpoint_url: f.get("lambda_endpoint_url").trim(),
     fresh_sandbox: f.get("fresh_sandbox") === "on" };
   return { name: f.get("name").trim(), node: n };
 }
@@ -662,7 +724,8 @@ function lamFormData() {
 function lamEdit(n) {
   const form = $("lam-form"), d = Object.assign({}, lamState ? lamState.defaults : {}, n || {});
   form.reset();
-  for (const k of ["name", "function", "bucket", "region", "network", "max_concurrency", "prefix", "start_timeout", "stale_after"])
+  for (const k of ["name", "function", "bucket", "region", "network", "max_concurrency", "prefix", "start_timeout", "stale_after",
+    "s3_endpoint_url", "lambda_endpoint_url"])
     if (d[k] != null) form.elements[k].value = d[k];
   form.elements.images.value = (d.images || ["python:3.12-slim"]).join(", ");
   form.elements.fresh_sandbox.checked = d.fresh_sandbox !== false;
@@ -689,14 +752,14 @@ async function lamTest(body) {
   try {
     const r = await api("/admin/lambda/test", { method: "POST", body });
     clear(box).append(
-      el("p", {}, el("b", {}, r.target || ""), " ", r.ok ? el("span", { class: "badge s-succeeded" }, "all checks passed")
-        : el("span", { class: "badge s-error" }, "a check failed"), el("span", { class: "muted" }, `  ${fmtTime(r.at)} UTC`)),
-      el("ol", { class: "steps" }, r.steps.map(s => el("li", { class: s.ok ? "ok" : "bad" },
+      el("p", {}, el("b", {}, r.target || ""), " ", r.ok ? el("span", { class: "pill good" }, "all checks passed")
+        : el("span", { class: "pill bad" }, "a check failed"), el("span", { class: "muted" }, `  ${fmtTime(r.at)} UTC`)),
+      el("ol", { class: "checks" }, r.steps.map(s => el("li", { class: s.ok ? "ok" : "bad" },
         el("div", {}, el("b", {}, s.ok ? "✓ " : "✗ ", s.step), el("span", { class: "muted" }, s.ms ? `  ${s.ms} ms` : "")),
         el("div", { class: "wrap" }, s.detail || ""),
         s.command ? el("div", { class: "muted" }, "command: ", el("code", {}, s.command)) : null,
         s.logs != null ? el("pre", { class: "logs" }, s.logs || "(no output)") : null))));
-  } catch (e) { clear(box).append(el("p", { class: "s-error" }, e.message)); }
+  } catch (e) { clear(box).append(el("p", { class: "error" }, e.message)); }
   finally { btn.disabled = false; }
 }
 

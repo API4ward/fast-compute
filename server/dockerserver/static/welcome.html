@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>fast-compute · Welcome</title>
+<link rel="stylesheet" href="/static/theme.css">
 <link rel="stylesheet" href="/static/common.css">
 </head>
-<body>
-<header>
-  <h1>fast-compute</h1>
-  <span class="who"><a href="/ui">Dashboard</a></span>
-</header>
-<main id="welcome"></main>
+<body class="console">
+<header class="top"><div class="in wide">
+  <a class="brand" href="/" title="fast-compute home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M17.5 6 9 18h6l-1.5 8L22 14h-6z"/></svg><h1>fast-compute</h1></a>
+  <a class="btn line small" href="/ui">Dashboard</a>
+</div></header>
+<main id="welcome" class="in wide"></main>
 <script src="/static/common.js"></script>
 <script src="/static/welcome.js"></script>
 <script>renderWelcome(document.getElementById("welcome"), { dashboardLink: true });</script>

@@ -21,6 +21,7 @@ import hashlib
 import html
 import secrets
 import time
+from pathlib import Path
 from urllib.parse import urlparse
 
 from pydantic import AnyHttpUrl
@@ -257,6 +258,26 @@ def revoke_for_ds_token(db, token_id: int):
 
 # ------------------------------- consent page -------------------------------
 CSRF_COOKIE = "ds_oauth_csrf"
+# The site's theme kit, inside the page: its CSP allows an inline <style> and nothing else.
+_THEME = (Path(__file__).parent / "static" / "theme.css").read_text(encoding="utf-8")
+
+
+def _html_page(title: str, body: str) -> str:
+    """One card in the middle of the page. `body` is HTML: escape what goes into it."""
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>{title}</title>
+<style>{_THEME}
+main.in {{ max-width: 520px; padding-block: 8vh; }} .brand {{ margin-bottom: 20px; }} .cta {{ margin-top: 12px; }} .cta .btn {{ margin: 0; padding: 9px 20px; }}
+</style></head><body class="console"><main class="in"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true">\
+<rect width="32" height="32" rx="9"/><path d="M17.5 6 9 18h6l-1.5 8L22 14h-6z"/></svg>fast-compute</div>
+<div class="card">
+{body}
+</div></main></body></html>"""
+
+
+def _message_html(text: str) -> str:
+    return _html_page("fast-compute", f"<p>{html.escape(text)}</p>")
 
 
 def _consent_html(client_name: str, redirect_host: str, admin: bool, request_id: str, csrf: str,
@@ -264,32 +285,19 @@ def _consent_html(client_name: str, redirect_host: str, admin: bool, request_id:
     e = html.escape
     what = ("<b>administrator</b> access (users, credits, usage) via <code>/mcp-admin</code>"
             if admin else "running jobs as you via <code>/mcp</code>")
-    err = f'<p class="err">{e(error)}</p>' if error else ""
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Authorize · fast-compute</title>
-<style>
-:root{{--bg:#f6f7f9;--panel:#fff;--text:#1d2330;--muted:#667085;--border:#dfe3ea;--accent:#2f6fde;--bad:#c0392b}}
-@media (prefers-color-scheme: dark){{:root{{--bg:#12151b;--panel:#1a1f28;--text:#e3e7ee;--muted:#98a2b3;--border:#2c3442;--accent:#5b8ff0;--bad:#f07167}}}}
-body{{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}}
-.box{{max-width:480px;margin:8vh auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:24px}}
-h1{{font-size:18px;margin:0 0 12px}} .muted{{color:var(--muted);font-size:13px}} .err{{color:var(--bad)}}
-input{{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:8px 0 14px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text)}}
-.row{{display:flex;gap:8px}} button{{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer}}
-button.primary{{background:var(--accent);border-color:var(--accent);color:#fff}}
-</style></head><body><div class="box">
-<h1>Connect {e(client_name)} to fast-compute</h1>
+    err = f'<p class="notice bad">{e(error)}</p>' if error else ""
+    return _html_page("Authorize · fast-compute", f"""<h1>Connect {e(client_name)} to fast-compute</h1>
 <p><b>{e(client_name)}</b> (returning to <b>{e(redirect_host)}</b>) asks for {what}.</p>
 {err}
-<form method="post" action="/oauth/consent">
+<form class="form" method="post" action="/oauth/consent">
 <input type="hidden" name="request" value="{e(request_id)}"><input type="hidden" name="csrf" value="{e(csrf)}">
-<label class="muted" for="t">Paste your access token (ds_…) to approve</label>
+<label for="t">Paste your access token (ds_…) to approve</label>
 <input id="t" name="token" type="password" autocomplete="off" required autofocus>
-<div class="row"><button class="primary" type="submit" name="action" value="approve">Approve</button>
-<button type="submit" name="action" value="deny" formnovalidate>Deny</button></div>
+<div class="cta"><button class="btn" type="submit" name="action" value="approve">Approve</button>
+<button class="btn line" type="submit" name="action" value="deny" formnovalidate>Deny</button></div>
 </form>
 <p class="muted">Only approve if you started this from {e(client_name)} yourself. The token is checked once
-and never shared with the app; the app gets its own token that you can revoke by revoking yours.</p>
-</div></body></html>"""
+and never shared with the app; the app gets its own token that you can revoke by revoking yours.</p>""")
 
 
 def build_oauth_routes(svc, provider: DSOAuthProvider) -> list[Route]:
@@ -341,7 +349,7 @@ def build_oauth_routes(svc, provider: DSOAuthProvider) -> list[Route]:
         with svc.Session() as db:
             pending = provider.pending(db, rid)
             if pending is None:
-                return HTMLResponse("This authorization request has expired. Start again from the app.",
+                return HTMLResponse(_message_html("This authorization request has expired. Start again from the app."),
                                     status_code=400)
             _, name, host, origin, admin = context(db, pending)
             # double-submit CSRF: the same random value in a SameSite=Strict cookie and the form,
@@ -355,11 +363,12 @@ def build_oauth_routes(svc, provider: DSOAuthProvider) -> list[Route]:
         with svc.Session() as db:
             pending = provider.pending(db, rid)
             if pending is None:
-                return HTMLResponse("This authorization request has expired. Start again from the app.",
+                return HTMLResponse(_message_html("This authorization request has expired. Start again from the app."),
                                     status_code=400)
             if not (csrf and secrets.compare_digest(csrf, pending.csrf)
                     and secrets.compare_digest(request.cookies.get(CSRF_COOKIE, ""), pending.csrf)):
-                return HTMLResponse("Invalid form submission (CSRF check failed).", status_code=403)
+                return HTMLResponse(_message_html("Invalid form submission (CSRF check failed)."),
+                                    status_code=403)
             params, name, host, origin, admin = context(db, pending)
             if form.get("action") == "deny":
                 db.delete(pending)
