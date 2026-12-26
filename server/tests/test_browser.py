@@ -383,6 +383,8 @@ def cdn():
 def test_api_docs(open_page, cdn, dark):
     pg = open_page("/docs", dark=dark, outside=CDN)
     assert pg.evaluate("document.documentElement.classList.contains('dark-mode')") is dark
+    expect(pg).to_have_title("fast-compute · API docs")
+    expect(pg.locator(".swagger-ui .info .title")).to_contain_text("fast-compute")
     op = pg.locator("#operations-default-health_health_get")
     op.locator(".opblock-summary-control").click()
     op.get_by_role("button", name="Try it out").click()
@@ -399,7 +401,8 @@ def test_api_docs(open_page, cdn, dark):
 @pytest.mark.parametrize("dark", [False, True])
 def test_api_reference(open_page, cdn, dark):
     pg = open_page("/redoc", dark=dark, outside=CDN)
-    expect(pg.locator("#redoc h1").first).to_contain_text("DockerServer")
+    expect(pg).to_have_title("fast-compute · API reference")
+    expect(pg.locator("#redoc h1").first).to_contain_text("fast-compute")
     pg.locator("#redoc [role=menuitem]", has_text="Submit Job").first.click()
     expect(pg.locator("#redoc")).to_contain_text("command")
     no_sideways_scroll(pg, "redoc")

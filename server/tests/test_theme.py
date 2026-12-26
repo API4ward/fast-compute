@@ -42,7 +42,7 @@ def test_consent_page_and_messages_carry_the_theme(client):
     assert r.status_code == 400 and theme in r.text and "This authorization request has expired." in r.text
 
 
-def test_api_pages_have_the_product_name_and_the_same_schema(client):
+def test_api_pages_have_the_product_name(client):
     for path, title in (("/docs", "fast-compute · API docs"), ("/redoc", "fast-compute · API reference")):
         html = client.get(path).text
         assert f"<title>{title}</title>" in html and '<a class="brand" href="/"' in html and "/openapi.json" in html
@@ -55,5 +55,5 @@ def test_api_pages_have_the_product_name_and_the_same_schema(client):
         r = client.head(path)
         assert r.status_code == 200 and not r.content and r.headers["content-type"].startswith("text/html"), path
     schema = client.get("/openapi.json").json()
-    assert schema["info"]["title"] == "DockerServer"
+    assert schema["info"]["title"] == "fast-compute"
     assert not {"/docs", "/redoc", "/docs/oauth2-redirect"} & schema["paths"].keys()

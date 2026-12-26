@@ -119,7 +119,7 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
             await sales.aclose()
             caddy.close()
 
-    app = FastAPI(title="DockerServer", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="fast-compute", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.settings, app.state.Session, app.state.runner = settings, Session_, runner
     app.state.services = svc
     app.state.caddy = caddy
